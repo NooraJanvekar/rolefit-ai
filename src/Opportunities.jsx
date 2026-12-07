@@ -68,6 +68,7 @@ export function OpportunityDetail({ item, save, remove }) {
   }
   return <>
     <a className="back" href="#opportunities">← Saved opportunities</a>
+    {item.sample && <p className="kicker">Sample opportunity</p>}
     <Heading title={titleOf(item)}>{[item.company, item.location].filter(Boolean).join(' · ')}</Heading>
     <form className="card stack" onSubmit={(event) => {
       event.preventDefault()
