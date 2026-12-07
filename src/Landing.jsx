@@ -6,7 +6,7 @@ const benefits = [
   ['What should I do next?', 'Save the roles you want to come back to, along with your notes and the application deadline.'],
 ]
 
-export default function Landing() {
+export default function Landing({ publicDemo }) {
   return <div className="landing">
     <header className="landing-nav wrap">
       <a href="#" className="brand"><Mark /> RoleFit<span className="brand-ai"> AI</span></a>
@@ -18,7 +18,7 @@ export default function Landing() {
           <p className="kicker">For internships and early-career roles</p>
           <h1>Find your<br /><em>next move.</em></h1>
           <p className="hero-description">You found a role that looks interesting. Now figure out how it fits your experience, what you want to learn, and what you’d need to check before applying.</p>
-          <div className="actions"><a className="button primary" href="#onboarding">Build your profile <span aria-hidden="true">→</span></a>
+          <div className="actions"><a className="button primary" href="#demo">Try with sample data</a>
             <a className="text-link" href="#how-it-works">See how it works <span aria-hidden="true">↓</span></a></div>
         </div>
         <figure className="hero-visual" aria-labelledby="preview-label">
@@ -39,7 +39,7 @@ export default function Landing() {
         <h2>Is this role worth applying to?</h2>
         <p>Start with your profile and a job posting. RoleFit helps you answer the questions I kept coming back to during my own internship search.</p>
         <div className="benefits">{benefits.map(([title, body]) => <article key={title}><h3>{title}</h3><p>{body}</p></article>)}</div>
-        <a className="button primary" href="#analyze">Analyze an opportunity <span aria-hidden="true">→</span></a>
+        <a className="button primary" href={publicDemo ? "#demo" : "#analyze"}>{publicDemo ? "Try the sample" : "Analyze an opportunity"}</a>
       </div></section>
     </main>
     <footer className="wrap footer"><a href="#" className="brand"><Mark /> RoleFit</a><span>Clarity for your next career move.</span></footer>

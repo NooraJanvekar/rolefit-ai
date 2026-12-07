@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import './App.css'
+import Demo from './Demo.jsx'
 import Analyze from './Analyze.jsx'
 import Landing from './Landing.jsx'
 import Opportunities, { OpportunityDetail, OpportunityList } from './Opportunities.jsx'
@@ -9,8 +10,11 @@ import { Empty, Heading, Mark } from './components.jsx'
 
 const storageKey = 'rolefit.workspace.v1'
 const initial = { profile: {}, items: [], recent: [] }
+const publicDemo = import.meta.env.VITE_ROLEFIT_PUBLIC_DEMO === 'true'
+const analysisRoute = publicDemo ? '#demo' : '#analyze'
+const analysisLabel = publicDemo ? 'Try the sample' : 'Analyze a role'
 const navigation = [
-  ['overview', 'Overview', '⌂'], ['analyze', 'Analyze', '→'],
+  ['overview', 'Overview', '⌂'], ...(publicDemo ? [] : [['analyze', 'Analyze', '→']]), ['demo', 'Try the sample', '◇'],
   ['opportunities', 'Opportunities', '▤'], ['profile', 'Career profile', '◎'],
 ]
 const routeFromHash = () => window.location.hash.slice(1)
@@ -42,7 +46,7 @@ function Overview({ profile, items, recent, open }) {
     <Heading title="Your career workspace">See which roles you’re considering, why they stood out, and what’s due next.</Heading>
     <div className="overview-lead card"><div><h2>{profile.resumeText ? 'Have a role in mind?' : 'Start with your career profile'}</h2>
       <p>{profile.resumeText ? 'Paste the posting to see how it fits what you’re looking for.' : 'Add your experience and priorities once, then use them to evaluate roles.'}</p>
-      <a className="button primary" href={profile.resumeText ? '#analyze' : '#onboarding'}>{profile.resumeText ? 'Analyze a role' : 'Build your profile'} →</a></div>
+      <a className="button primary" href={profile.resumeText ? analysisRoute : '#onboarding'}>{profile.resumeText ? analysisLabel : 'Build your profile'} →</a></div>
       <div className="profile-meter"><span>Profile completeness</span><strong>{completeness}%</strong><progress aria-label="Profile completeness" max="100" value={completeness} /></div>
     </div>
     <div className="result-grid">
@@ -55,7 +59,7 @@ function Overview({ profile, items, recent, open }) {
     </div>
     <section className="dashboard-recent"><h2>Recently analyzed</h2>
       {recent.length ? <OpportunityList items={recent} open={open} /> : <Empty title="Nothing analyzed yet"
-        action={<a className="button" href="#analyze">Analyze a role</a>}>Start with a posting you’re deciding whether to apply to.</Empty>}</section>
+        action={<a className="button" href={analysisRoute}>{analysisLabel}</a>}>Start with a posting you’re deciding whether to apply to.</Empty>}</section>
   </>
 }
 
@@ -124,7 +128,7 @@ function App() {
     }
   }
 
-  if (!section || section === 'how-it-works') return <Landing />
+  if (!section || section === 'how-it-works') return <Landing publicDemo={publicDemo} />
   const item = state.items.find((entry) => entry.id === id) ?? state.recent.find((entry) => entry.id === id)
   const open = (itemId) => go('opportunities/' + itemId)
   return <div className={collapsed ? 'workspace collapsed' : 'workspace'}>
@@ -138,7 +142,8 @@ function App() {
     </aside>
     <main className="workspace-main" id="workspace-main" tabIndex="-1">
       {storageError && <p className="error" role="alert">{storageError}</p>}
-      {section === 'analyze' && <Analyze profile={state.profile} save={save}
+      {(section === 'demo' || (publicDemo && section === 'analyze')) && <Demo save={save} items={state.items} />}
+      {!publicDemo && section === 'analyze' && <Analyze profile={state.profile} save={save}
         remember={(entry) => persist((current) => ({ ...current, recent: [entry, ...current.recent].slice(0, 8) }))} />}
       {(section === 'profile' || section === 'onboarding') && <Profile key={section} profile={state.profile}
         onboarding={section === 'onboarding'} clear={clear} save={(profile) => {
@@ -150,7 +155,7 @@ function App() {
         ? <OpportunityDetail key={id} item={item} save={save} remove={remove} />
         : <Empty title="Opportunity unavailable" action={<a href="#opportunities">Return to opportunities</a>}>This opportunity isn’t in this browser.</Empty>
         : <Opportunities items={state.items} open={open} />)}
-      {!['analyze', 'profile', 'onboarding', 'opportunities'].includes(section) &&
+      {!['demo', 'analyze', 'profile', 'onboarding', 'opportunities'].includes(section) &&
         <Overview {...state} open={open} />}
     </main>
   </div>
